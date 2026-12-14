@@ -1,0 +1,13 @@
+{
+    "name": "wt2-v1-aktai",
+    "version": "1.0.0",
+    "description": "WT2 A1 - Library and Book Loans Late Fee Calculator (Node.js only)",
+    "type": "module",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node --watch server.js",
+        "test": "node --test"
+    },
+    "dependencies": {}
+}
