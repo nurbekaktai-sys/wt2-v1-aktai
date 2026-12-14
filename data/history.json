@@ -1,0 +1,46 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "memberName": "Nurbek Aktai",
+    "studentId": "252817",
+    "input": {
+      "dueDate": "2026-09-01",
+      "returnDate": "2026-09-06",
+      "bookType": "regular"
+    },
+    "result": {
+      "overdueDays": 5,
+      "fee": 250,
+      "status": "late"
+    },
+    "createdAt": "2026-09-06T12:00:00.000Z"
+  },
+  {
+    "id": "047bdd1e-e456-4534-9b6e-457e27268920",
+    "input": {
+      "dueDate": "2026-09-01",
+      "returnDate": "2026-09-06",
+      "bookType": "regular"
+    },
+    "result": {
+      "overdueDays": 5,
+      "fee": 250,
+      "status": "late"
+    },
+    "createdAt": "2026-12-14T12:28:42.576Z"
+  },
+  {
+    "id": "5a9d8377-6d39-480c-84a1-5b51aa29bdac",
+    "input": {
+      "dueDate": "2026-09-01",
+      "returnDate": "2026-09-06",
+      "bookType": "regular"
+    },
+    "result": {
+      "overdueDays": 5,
+      "fee": 250,
+      "status": "late"
+    },
+    "createdAt": "2026-12-14T12:34:52.649Z"
+  }
+]
