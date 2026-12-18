@@ -1,0 +1,39 @@
+<%- include('partials/header', { title }) %>
+
+    <section class="card hero">
+        <h1>
+            <%= title %>
+        </h1>
+        <p class="muted">
+            <%= variant %>
+        </p>
+        <p>Manage library loan records, track return/due dates, calculate late fees, and inspect JSON API endpoints.</p>
+        <div class="actions">
+            <a class="btn btn-primary" href="/loans">Browse Loans</a>
+            <a class="btn" href="/loans/new">Add New Loan</a>
+            <a class="btn" href="/calculator">Late Fee Calculator</a>
+        </div>
+    </section>
+
+    <section class="grid-2">
+        <div class="card">
+            <h2>Student Info</h2>
+            <p><strong>Name:</strong>
+                <%= studentName %>
+            </p>
+            <p><strong>Student ID:</strong>
+                <%= studentId %>
+            </p>
+        </div>
+        <div class="card">
+            <h2>JSON API</h2>
+            <ul>
+                <li><code>GET /api/loans</code></li>
+                <li><code>GET /api/loans/:id</code></li>
+                <li><code>GET /api/calculate?dueDate=2026-09-01&amp;returnDate=2026-09-06&amp;bookType=regular</code>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <%- include('partials/footer') %>
