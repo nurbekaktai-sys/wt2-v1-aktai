@@ -1,17 +1,32 @@
-# WT2 Assignment 1 — Library and Book Loans (Variant 1)
+# WT2 Assignment 2 — Library and Book Loans (Express 5 MVC)
 
-## Variant & Domain
-- **Variant:** 1 — Library and Book Loans
-- **Calculator:** Late fee calculator (`50 KZT/day` for `regular`, `200 KZT/day` for `rare`, maximum `5,000 KZT`, with `on time`, `late`, and `capped` statuses)
+## Overview
+- **Author:** Nurbek Aktai
+- **Student ID:** 252817
+- **Variant:** Variant 1 — Library and Book Loans (Late Fee Calculator)
+- **Branch / Tag:** `a2` / `a2-final`
 
-## How to Install and Run
-1. Install dependencies (only Node.js built-ins are used):
+## Late Fee Rules
+- **Regular books:** 50 KZT/day overdue
+- **Rare books:** 200 KZT/day overdue
+- **Cap:** 5,000 KZT maximum
+- **Statuses:** `on time`, `late`, `capped`
+
+## Architecture
+- **Runtime & Framework:** Node.js (ES Modules), Express 5, EJS
+- **Layers:** MVC + Service + Repository (`fs/promises` with write-queue integrity)
+- **Patterns & Middleware:** PRG (`303`) redirects on mutations, request logger, validation (`400`), business-rule conflict handling (`409`), centralized error handler, and XSS-safe EJS escaping
+
+## Project Structure
+- `server.js` — Express entry point
+- `app.js` — App configuration, middleware order, view engine, and route mounting
+- `routes/` — `pages.routes.js`, `items.routes.js`, `calculator.routes.js`, `api.routes.js`
+- `controllers/`, `services/`, `models/`, `middlewares/` — MVC and domain logic
+- `views/` — EJS templates (`partials/`, `items/`, `home.ejs`, `about.ejs`, `calculator.ejs`, `error.ejs`)
+- `public/css/style.css` — Stylesheet
+- `tests/` — Automated test suite (`node --test`)
+
+## Getting Started
+1. Install dependencies:
    ```bash
    npm install
-
-
-   ## Screenshots
-- Form page (`/`): ![Form Page](screenshots/form.jpg)
-- Calculation result (`/calculate`): ![Result Page](screenshots/result.jpg)
-- Validation error (`400`) with preserved input: ![Validation 400](screenshots/validation-400.jpg)
-- API calculation response (`GET /api/calculate`): ![API Calculate](screenshots/api-calculate.jpg)

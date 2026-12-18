@@ -1,0 +1,60 @@
+<%- include('../partials/header', { title }) %>
+
+    <% if (notice) { %>
+        <div class="alert alert-success">
+            <%= notice %>
+        </div>
+        <% } %>
+
+            <section class="card">
+                <div class="page-head">
+                    <h1>
+                        <%= item.bookTitle %>
+                    </h1>
+                    <div class="actions">
+                        <a class="btn" href="/loans">Back to List</a>
+                        <a class="btn btn-primary" href="/loans/<%= item.id %>/edit">Edit</a>
+                    </div>
+                </div>
+
+                <dl class="details-grid">
+                    <dt>ID</dt>
+                    <dd><code><%= item.id %></code></dd>
+
+                    <dt>Borrower</dt>
+                    <dd>
+                        <%= item.borrowerName %>
+                    </dd>
+
+                    <dt>Book Type</dt>
+                    <dd>
+                        <%= item.bookType %>
+                    </dd>
+
+                    <dt>Status</dt>
+                    <dd>
+                        <%= item.status %>
+                    </dd>
+
+                    <dt>Loan Date</dt>
+                    <dd>
+                        <%= item.loanDate %>
+                    </dd>
+
+                    <dt>Due Date</dt>
+                    <dd>
+                        <%= item.dueDate %>
+                    </dd>
+
+                    <dt>Return Date</dt>
+                    <dd>
+                        <%= item.returnDate || 'Not returned yet' %>
+                    </dd>
+                </dl>
+
+                <form method="POST" action="/loans/<%= item.id %>/delete" class="inline-form">
+                    <button class="btn btn-danger" type="submit">Delete Loan</button>
+                </form>
+            </section>
+
+            <%- include('../partials/footer') %>
