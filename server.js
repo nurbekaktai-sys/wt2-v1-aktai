@@ -26,24 +26,38 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  console.error('[ERROR]', err.code || err.status || 'ERR', err.message);
+
   if (err.status) {
     return res.status(err.status).json({ error: err.message });
   }
   if (err.code === '23505') {
-    return res.status(409).json({ error: 'Duplicate record', detail: err.detail });
+    return res.status(409).json({ error: 'Duplicate record' });
   }
   if (err.code === '23503') {
-    return res.status(400).json({ error: 'Referenced record does not exist', detail: err.detail });
+    const status = req.method === 'DELETE' ? 409 : 400;
+    const message = status === 409 ? 'Cannot delete referenced record' : 'Referenced record does not exist';
+    return res.status(status).json({ error: message });
   }
   if (err.code === '23514' || err.code === '22P02') {
-    return res.status(400).json({ error: 'Invalid input data', detail: err.message });
+    return res.status(400).json({ error: 'Invalid input data' });
   }
 
-  console.error(err);
   res.status(500).json({ error: 'Internal server error' });
 });
 
 const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);
 });
+
+async function shutdown(signal) {
+  console.log(`${signal} received, closing server and DB pool...`);
+  server.close(async () => {
+    await pool.end();
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
