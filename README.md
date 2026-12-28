@@ -1,17 +1,36 @@
-# WT2 Assignment 1 — Library and Book Loans (Variant 1)
+# WT2 Assignment 3 — Library Management System (PostgreSQL + Express)
 
-## Variant & Domain
-- **Variant:** 1 — Library and Book Loans
-- **Calculator:** Late fee calculator (`50 KZT/day` for `regular`, `200 KZT/day` for `rare`, maximum `5,000 KZT`, with `on time`, `late`, and `capped` statuses)
-
-## How to Install and Run
-1. Install dependencies (only Node.js built-ins are used):
-   ```bash
-   npm install
-
-
-   ## Screenshots
-- Form page (`/`): ![Form Page](screenshots/form.jpg)
-- Calculation result (`/calculate`): ![Result Page](screenshots/result.jpg)
-- Validation error (`400`) with preserved input: ![Validation 400](screenshots/validation-400.jpg)
-- API calculation response (`GET /api/calculate`): ![API Calculate](screenshots/api-calculate.jpg)
+## ER Diagram (R1)
+```mermaid
+erDiagram
+    BOOKS ||--o{ LOANS : "1:N"
+    MEMBERS ||--o{ LOANS : "1:N"
+    BOOKS {
+        uuid id PK
+        text isbn UK
+        text title
+        text author
+        text book_type
+        int published_year
+        int copies_total
+        int copies_available
+        text cover_url
+        timestamptz created_at
+    }
+    MEMBERS {
+        uuid id PK
+        text full_name
+        text email UK
+        text student_id
+        timestamptz created_at
+    }
+    LOANS {
+        uuid id PK
+        uuid book_id FK
+        uuid member_id FK
+        date loan_date
+        date due_date
+        date return_date
+        text status
+        timestamptz created_at
+    }

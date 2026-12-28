@@ -1,4 +1,3 @@
-# AI Usage Disclosure
-- **Tools used:** Gemini assistant.
-- **Parts assisted:** Drafting Variant 1 late-fee calculation, server-side validation, file-backed history storage with write queue, Node.js HTTP routing, HTML/CSS templates, and unit tests.
-- **Manual changes & verification:** Verified all requirements, configured student details (Nurbek Aktai, ID 252817), and ran `npm test` and HTTP/Postman checks.
+# AI_USAGE.md
+
+Assignment 3 барысында архитектураны тексеру, R4–R9 роуттары мен OpenLibrary клиентін жазу, сондай-ақ Postman коллекциясы мен құжаттаманы рәсімдеу үшін AI көмекшісі қолданылды. Барлық SQL сұраулар, қате маппингі және тексерістер жергілікті PostgreSQL базасында қолмен тексерілді.
