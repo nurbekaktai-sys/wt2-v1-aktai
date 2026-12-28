@@ -1,39 +1,78 @@
 import pool from '../db/pool.js';
 
-export async function listBooks({ q, bookType, limit = 20, offset = 0 } = {}) {
+const SORT_COLUMNS = {
+  created_at: 'b.created_at',
+  title: 'b.title',
+  author: 'b.author',
+  published_year: 'b.published_year',
+  copies_available: 'b.copies_available',
+};
+
+export async function listBooks({ q, bookType, sort = 'created_at', order = 'desc', page = 1, limit = 20 } = {}) {
   const conditions = [];
   const params = [];
 
   if (q) {
     params.push(`%${q}%`);
     const idx = params.length;
-    conditions.push(`(title ILIKE $${idx} OR author ILIKE $${idx} OR isbn ILIKE $${idx})`);
+    conditions.push(`(b.title ILIKE $${idx} OR b.author ILIKE $${idx} OR b.isbn ILIKE $${idx})`);
   }
 
   if (bookType) {
     params.push(bookType);
-    conditions.push(`book_type = $${params.length}`);
+    conditions.push(`b.book_type = $${params.length}`);
   }
 
   const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-  params.push(limit, offset);
+  const sortCol = SORT_COLUMNS[sort] || SORT_COLUMNS.created_at;
+  const sortDir = String(order).toLowerCase() === 'asc' ? 'ASC' : 'DESC';
 
-  const sql = `
-    SELECT id, isbn, title, author, book_type, published_year, copies_total, copies_available, cover_url, created_at
-    FROM books
+  const countSql = `SELECT COUNT(*)::int AS total FROM books b ${whereSql}`;
+  const { rows: countRows } = await pool.query(countSql, params);
+  const total = countRows[0]?.total || 0;
+
+  const offset = (page - 1) * limit;
+  const dataParams = [...params, limit, offset];
+
+  const dataSql = `
+    SELECT b.id, b.isbn, b.title, b.author, b.book_type, b.published_year,
+           b.copies_total, b.copies_available, b.cover_url, b.created_at
+    FROM books b
     ${whereSql}
-    ORDER BY created_at DESC, title ASC
-    LIMIT $${params.length - 1} OFFSET $${params.length}
+    ORDER BY ${sortCol} ${sortDir}, b.title ASC
+    LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}
   `;
 
-  const { rows } = await pool.query(sql, params);
-  return rows;
+  const { rows } = await pool.query(dataSql, dataParams);
+  return {
+    data: rows,
+    meta: { page, limit, total },
+  };
 }
 
-export async function getBookById(id) {
+export async function getBookWithLoans(id) {
   const { rows } = await pool.query(
-    `SELECT id, isbn, title, author, book_type, published_year, copies_total, copies_available, cover_url, created_at
-     FROM books WHERE id = $1`,
+    `SELECT b.id, b.isbn, b.title, b.author, b.book_type, b.published_year,
+            b.copies_total, b.copies_available, b.cover_url, b.created_at,
+            COALESCE(
+              json_agg(
+                json_build_object(
+                  'id', l.id,
+                  'member_id', l.member_id,
+                  'member_name', m.full_name,
+                  'loan_date', l.loan_date,
+                  'due_date', l.due_date,
+                  'return_date', l.return_date,
+                  'status', l.status
+                ) ORDER BY l.created_at DESC
+              ) FILTER (WHERE l.id IS NOT NULL),
+              '[]'::json
+            ) AS loans
+     FROM books b
+     LEFT JOIN loans l ON l.book_id = b.id
+     LEFT JOIN members m ON m.id = l.member_id
+     WHERE b.id = $1
+     GROUP BY b.id`,
     [id]
   );
   return rows[0] || null;
@@ -49,22 +88,20 @@ export async function createBook({ isbn, title, author, bookType = 'regular', pu
   return rows[0];
 }
 
-export async function updateBook(id, { title, author, bookType, publishedYear, copiesTotal, coverUrl }) {
+export async function replaceBook(id, { isbn, title, author, bookType, publishedYear, copiesTotal, coverUrl = null }) {
   const { rows } = await pool.query(
     `UPDATE books
-     SET title = COALESCE($2, title),
-         author = COALESCE($3, author),
-         book_type = COALESCE($4, book_type),
-         published_year = COALESCE($5, published_year),
-         copies_total = COALESCE($6, copies_total),
-         copies_available = CASE
-           WHEN $6 IS NULL THEN copies_available
-           ELSE LEAST(copies_available, $6)
-         END,
-         cover_url = COALESCE($7, cover_url)
+     SET isbn = $2,
+         title = $3,
+         author = $4,
+         book_type = $5,
+         published_year = $6,
+         copies_total = $7,
+         copies_available = LEAST(copies_available, $7),
+         cover_url = $8
      WHERE id = $1
      RETURNING id, isbn, title, author, book_type, published_year, copies_total, copies_available, cover_url, created_at`,
-    [id, title ?? null, author ?? null, bookType ?? null, publishedYear ?? null, copiesTotal ?? null, coverUrl ?? null]
+    [id, isbn, title, author, bookType, publishedYear, copiesTotal, coverUrl]
   );
   return rows[0] || null;
 }
