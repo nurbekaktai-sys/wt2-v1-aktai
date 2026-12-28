@@ -1,32 +1,36 @@
-# WT2 Assignment 2 — Library and Book Loans (Express 5 MVC)
+# WT2 Assignment 3 — Library Management System (PostgreSQL + Express)
 
-## Overview
-- **Author:** Nurbek Aktai
-- **Student ID:** 252817
-- **Variant:** Variant 1 — Library and Book Loans (Late Fee Calculator)
-- **Branch / Tag:** `a2` / `a2-final`
-
-## Late Fee Rules
-- **Regular books:** 50 KZT/day overdue
-- **Rare books:** 200 KZT/day overdue
-- **Cap:** 5,000 KZT maximum
-- **Statuses:** `on time`, `late`, `capped`
-
-## Architecture
-- **Runtime & Framework:** Node.js (ES Modules), Express 5, EJS
-- **Layers:** MVC + Service + Repository (`fs/promises` with write-queue integrity)
-- **Patterns & Middleware:** PRG (`303`) redirects on mutations, request logger, validation (`400`), business-rule conflict handling (`409`), centralized error handler, and XSS-safe EJS escaping
-
-## Project Structure
-- `server.js` — Express entry point
-- `app.js` — App configuration, middleware order, view engine, and route mounting
-- `routes/` — `pages.routes.js`, `items.routes.js`, `calculator.routes.js`, `api.routes.js`
-- `controllers/`, `services/`, `models/`, `middlewares/` — MVC and domain logic
-- `views/` — EJS templates (`partials/`, `items/`, `home.ejs`, `about.ejs`, `calculator.ejs`, `error.ejs`)
-- `public/css/style.css` — Stylesheet
-- `tests/` — Automated test suite (`node --test`)
-
-## Getting Started
-1. Install dependencies:
-   ```bash
-   npm install
+## ER Diagram (R1)
+```mermaid
+erDiagram
+    BOOKS ||--o{ LOANS : "1:N"
+    MEMBERS ||--o{ LOANS : "1:N"
+    BOOKS {
+        uuid id PK
+        text isbn UK
+        text title
+        text author
+        text book_type
+        int published_year
+        int copies_total
+        int copies_available
+        text cover_url
+        timestamptz created_at
+    }
+    MEMBERS {
+        uuid id PK
+        text full_name
+        text email UK
+        text student_id
+        timestamptz created_at
+    }
+    LOANS {
+        uuid id PK
+        uuid book_id FK
+        uuid member_id FK
+        date loan_date
+        date due_date
+        date return_date
+        text status
+        timestamptz created_at
+    }

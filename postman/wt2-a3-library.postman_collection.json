@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "WT2 A3 Library API (Full R5 + Negative)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('shape', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+      ]}}
+    },
+    {
+      "name": "List Books",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/books?page=1&limit=10&sort=title&order=asc" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json(); pm.test('meta shape', () => { pm.expect(j).to.have.property('data'); pm.expect(j.meta).to.have.keys(['page','limit','total']); });"
+      ]}}
+    },
+    {
+      "name": "Create Book (save bookId)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/books",
+        "body": { "mode": "raw", "raw": "{\"isbn\":\"9780131103627\",\"title\":\"The C Programming Language\",\"author\":\"Kernighan & Ritchie\",\"book_type\":\"regular\",\"published_year\":1988,\"copies_total\":3}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "const j = pm.response.json(); pm.expect(j.data).to.have.property('id');",
+        "pm.collectionVariables.set('bookId', j.data.id);"
+      ]}}
+    },
+    {
+      "name": "Get Book by id (JOIN)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('has loans array', () => pm.expect(pm.response.json().data.loans).to.be.an('array'));"
+      ]}}
+    },
+    {
+      "name": "Update Book (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/books/{{bookId}}",
+        "body": { "mode": "raw", "raw": "{\"isbn\":\"9780131103627\",\"title\":\"The C Programming Language (2e)\",\"author\":\"Kernighan & Ritchie\",\"book_type\":\"regular\",\"published_year\":1988,\"copies_total\":4}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('updated', () => pm.expect(pm.response.json().data.copies_total).to.eql(4));"
+      ]}}
+    },
+    {
+      "name": "Create Nested Loan (save loanId)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/books/{{bookId}}/loans",
+        "body": { "mode": "raw", "raw": "{\"member_id\":\"{{memberId}}\",\"due_date\":\"2027-01-15\"}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "const j = pm.response.json(); pm.collectionVariables.set('loanId', j.data.id);"
+      ]}}
+    },
+    {
+      "name": "List Nested Loans",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}/loans" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+      ]}}
+    },
+    {
+      "name": "Report loans-by-member",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/loans-by-member" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('rows', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+      ]}}
+    },
+    {
+      "name": "External book lookup",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/external/book?isbn=9780134494166" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('cleaned', () => pm.expect(pm.response.json().data).to.have.property('estimated_read_hours'));"
+      ]}}
+    },
+    {
+      "name": "NEG 1: 400 validation",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/books", "body": { "mode": "raw", "raw": "{}" } },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] }}]
+    },
+    {
+      "name": "NEG 2: 400 bad id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/books/not-a-uuid" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] }}]
+    },
+    {
+      "name": "NEG 3: 404 not found",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/books/00000000-0000-0000-0000-000000000000" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] }}]
+    },
+    {
+      "name": "NEG 4: 409 duplicate ISBN",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/books",
+        "body": { "mode": "raw", "raw": "{\"isbn\":\"9780131103627\",\"title\":\"Dup\",\"author\":\"Dup\",\"book_type\":\"regular\",\"published_year\":1988,\"copies_total\":1}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] }}]
+    },
+    {
+      "name": "NEG 5: 409 delete referenced book",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] }}]
+    },
+    {
+      "name": "NEG 6: 400 invalid external ISBN",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/external/book?isbn=123" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] }}]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "bookId", "value": "" },
+    { "key": "memberId", "value": "97ed23bf-0c37-4ba0-85e0-f1038ba7dc88" },
+    { "key": "loanId", "value": "" }
+  ]
+}
