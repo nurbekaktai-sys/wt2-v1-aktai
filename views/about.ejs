@@ -1,0 +1,20 @@
+<%- include('partials/header', { title }) %>
+
+    <section class="card">
+        <h1>
+            <%= title %>
+        </h1>
+        <p><strong>Variant:</strong>
+            <%= variant %>
+        </p>
+        <p><strong>Domain:</strong>
+            <%= domain %>
+        </p>
+        <p><strong>Author:</strong>
+            <%= studentName %> (ID: <%= studentId %>)
+        </p>
+        <p><strong>Architecture:</strong> Express 5, EJS, MVC + Service + Repository (`fs/promises` write queue), PRG
+            redirects, and XSS-safe rendering.</p>
+    </section>
+
+    <%- include('partials/footer') %>

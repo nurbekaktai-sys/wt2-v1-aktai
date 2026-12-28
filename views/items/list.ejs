@@ -1,0 +1,120 @@
+<%- include('../partials/header', { title }) %>
+
+    <div class="page-head">
+        <h1>
+            <%= title %>
+        </h1>
+        <a class="btn btn-primary" href="/loans/new">+ New Loan</a>
+    </div>
+
+    <% if (notice) { %>
+        <div class="alert alert-success">
+            <%= notice %>
+        </div>
+        <% } %>
+
+            <form class="card filter-form" method="GET" action="/loans">
+                <div class="filter-grid">
+                    <label>
+                        Search
+                        <input type="text" name="q" value="<%= query.q %>" placeholder="Book or borrower..." />
+                    </label>
+
+                    <label>
+                        Book Type
+                        <select name="bookType">
+                            <option value="">All</option>
+                            <option value="regular" <%=query.bookType==='regular' ? 'selected' : '' %>>regular</option>
+                            <option value="rare" <%=query.bookType==='rare' ? 'selected' : '' %>>rare</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Status
+                        <select name="status">
+                            <option value="">All</option>
+                            <option value="active" <%=query.status==='active' ? 'selected' : '' %>>active</option>
+                            <option value="overdue" <%=query.status==='overdue' ? 'selected' : '' %>>overdue</option>
+                            <option value="returned" <%=query.status==='returned' ? 'selected' : '' %>>returned</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Sort By
+                        <select name="sort">
+                            <option value="createdAt" <%=query.sort==='createdAt' ? 'selected' : '' %>>createdAt
+                            </option>
+                            <option value="bookTitle" <%=query.sort==='bookTitle' ? 'selected' : '' %>>bookTitle
+                            </option>
+                            <option value="borrowerName" <%=query.sort==='borrowerName' ? 'selected' : '' %>
+                                >borrowerName</option>
+                            <option value="dueDate" <%=query.sort==='dueDate' ? 'selected' : '' %>>dueDate</option>
+                            <option value="status" <%=query.sort==='status' ? 'selected' : '' %>>status</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Order
+                        <select name="order">
+                            <option value="asc" <%=query.order==='asc' ? 'selected' : '' %>>asc</option>
+                            <option value="desc" <%=query.order==='desc' ? 'selected' : '' %>>desc</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" type="submit">Apply</button>
+                    <a class="btn" href="/loans">Reset</a>
+                </div>
+            </form>
+
+            <% if (!items.length) { %>
+                <div class="card">
+                    <p>No loans match the current filters.</p>
+                </div>
+                <% } else { %>
+                    <div class="table-wrap card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Borrower</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% items.forEach((item)=> { %>
+                                    <tr>
+                                        <td><a href="/loans/<%= item.id %>">
+                                                <%= item.bookTitle %>
+                                            </a></td>
+                                        <td>
+                                            <%= item.borrowerName %>
+                                        </td>
+                                        <td><span class="badge">
+                                                <%= item.bookType %>
+                                            </span></td>
+                                        <td><span class="badge status-<%= item.status %>">
+                                                <%= item.status %>
+                                            </span></td>
+                                        <td>
+                                            <%= item.dueDate %>
+                                        </td>
+                                        <td class="row-actions">
+                                            <a class="btn btn-sm" href="/loans/<%= item.id %>/edit">Edit</a>
+                                            <form method="POST" action="/loans/<%= item.id %>/delete"
+                                                class="inline-form">
+                                                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } %>
+
+                        <%- include('../partials/footer') %>

@@ -1,0 +1,58 @@
+<%- include('partials/header', { title }) %>
+
+    <section class="card">
+        <h1>
+            <%= title %>
+        </h1>
+
+        <% if (error) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+            <% } %>
+
+                <form method="GET" action="/calculator" class="form-stack">
+                    <div class="grid-3">
+                        <label>
+                            Due Date
+                            <input type="date" name="dueDate" value="<%= input.dueDate %>" required />
+                        </label>
+
+                        <label>
+                            Return Date
+                            <input type="date" name="returnDate" value="<%= input.returnDate %>" required />
+                        </label>
+
+                        <label>
+                            Book Type
+                            <select name="bookType">
+                                <option value="regular" <%=input.bookType==='regular' ? 'selected' : '' %>>regular (50
+                                    KZT/day)</option>
+                                <option value="rare" <%=input.bookType==='rare' ? 'selected' : '' %>>rare (200 KZT/day)
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-primary" type="submit">Calculate</button>
+                    </div>
+                </form>
+
+                <% if (result) { %>
+                    <div class="result-box">
+                        <h2>Result</h2>
+                        <p><strong>Status:</strong>
+                            <%= result.status %>
+                        </p>
+                        <p><strong>Overdue Days:</strong>
+                            <%= result.overdueDays %>
+                        </p>
+                        <p><strong>Fee:</strong>
+                            <%= result.fee %> KZT
+                        </p>
+                    </div>
+                    <% } %>
+    </section>
+
+    <%- include('partials/footer') %>

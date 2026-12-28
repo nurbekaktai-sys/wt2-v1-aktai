@@ -1,0 +1,107 @@
+<%- include('../partials/header', { title }) %>
+
+    <section class="card">
+        <h1>
+            <%= title %>
+        </h1>
+
+        <% if (formError) { %>
+            <div class="alert alert-error">
+                <%= formError %>
+            </div>
+            <% } %>
+
+                <form method="POST" action="<%= actionUrl %>" class="form-stack">
+                    <label>
+                        Book Title
+                        <input type="text" name="bookTitle" value="<%= item.bookTitle || '' %>" required />
+                        <% if (errors && errors.bookTitle) { %>
+                            <small class="field-error">
+                                <%= errors.bookTitle %>
+                            </small>
+                            <% } %>
+                    </label>
+
+                    <label>
+                        Borrower Name
+                        <input type="text" name="borrowerName" value="<%= item.borrowerName || '' %>" required />
+                        <% if (errors && errors.borrowerName) { %>
+                            <small class="field-error">
+                                <%= errors.borrowerName %>
+                            </small>
+                            <% } %>
+                    </label>
+
+                    <div class="grid-2">
+                        <label>
+                            Book Type
+                            <select name="bookType">
+                                <option value="regular" <%=item.bookType==='regular' ? 'selected' : '' %>>regular
+                                </option>
+                                <option value="rare" <%=item.bookType==='rare' ? 'selected' : '' %>>rare</option>
+                            </select>
+                            <% if (errors && errors.bookType) { %>
+                                <small class="field-error">
+                                    <%= errors.bookType %>
+                                </small>
+                                <% } %>
+                        </label>
+
+                        <label>
+                            Status
+                            <select name="status">
+                                <option value="active" <%=item.status==='active' ? 'selected' : '' %>>active</option>
+                                <option value="overdue" <%=item.status==='overdue' ? 'selected' : '' %>>overdue</option>
+                                <option value="returned" <%=item.status==='returned' ? 'selected' : '' %>>returned
+                                </option>
+                            </select>
+                            <% if (errors && errors.status) { %>
+                                <small class="field-error">
+                                    <%= errors.status %>
+                                </small>
+                                <% } %>
+                        </label>
+                    </div>
+
+                    <div class="grid-3">
+                        <label>
+                            Loan Date
+                            <input type="date" name="loanDate" value="<%= item.loanDate || '' %>" required />
+                            <% if (errors && errors.loanDate) { %>
+                                <small class="field-error">
+                                    <%= errors.loanDate %>
+                                </small>
+                                <% } %>
+                        </label>
+
+                        <label>
+                            Due Date
+                            <input type="date" name="dueDate" value="<%= item.dueDate || '' %>" required />
+                            <% if (errors && errors.dueDate) { %>
+                                <small class="field-error">
+                                    <%= errors.dueDate %>
+                                </small>
+                                <% } %>
+                        </label>
+
+                        <label>
+                            Return Date (optional)
+                            <input type="date" name="returnDate" value="<%= item.returnDate || '' %>" />
+                            <% if (errors && errors.returnDate) { %>
+                                <small class="field-error">
+                                    <%= errors.returnDate %>
+                                </small>
+                                <% } %>
+                        </label>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-primary" type="submit">
+                            <%= isEdit ? 'Save Changes' : 'Create Loan' %>
+                        </button>
+                        <a class="btn" href="<%= isEdit ? '/loans/' + item.id : '/loans' %>">Cancel</a>
+                    </div>
+                </form>
+    </section>
+
+    <%- include('../partials/footer') %>
