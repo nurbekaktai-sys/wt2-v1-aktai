@@ -1,4 +1,4 @@
-﻿INSERT INTO books (isbn, title, author, book_type, published_year, copies_total, copies_available) VALUES
+INSERT INTO books (isbn, title, author, book_type, published_year, copies_total, copies_available) VALUES
 ('9780132350884', 'Clean Code', 'Robert C. Martin', 'regular', 2008, 5, 4),
 ('9780201616224', 'The Pragmatic Programmer', 'Andrew Hunt', 'regular', 1999, 4, 3),
 ('9780134494166', 'Clean Architecture', 'Robert C. Martin', 'regular', 2017, 3, 3),
