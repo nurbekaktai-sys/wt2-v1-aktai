@@ -1,0 +1,24 @@
+{
+  "info": {
+    "name": "WT2 A3 Library API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "http://localhost:3000/health" } },
+    { "name": "List Books", "request": { "method": "GET", "url": "http://localhost:3000/api/books?limit=20&offset=0" } },
+    {
+      "name": "Create Book",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:3000/api/books",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isbn\":\"9780131103627\",\"title\":\"The C Programming Language\",\"author\":\"Kernighan & Ritchie\",\"book_type\":\"regular\",\"published_year\":1988,\"copies_total\":3}"
+        }
+      }
+    },
+    { "name": "List Members", "request": { "method": "GET", "url": "http://localhost:3000/api/members" } },
+    { "name": "List Loans", "request": { "method": "GET", "url": "http://localhost:3000/api/loans" } }
+  ]
+}
