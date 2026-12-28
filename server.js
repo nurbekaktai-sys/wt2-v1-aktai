@@ -4,6 +4,8 @@ import pool from './db/pool.js';
 import booksRoutes from './routes/books.routes.js';
 import membersRoutes from './routes/members.routes.js';
 import loansRoutes from './routes/loans.routes.js';
+import reportsRoutes from './routes/reports.routes.js';
+import externalRoutes from './routes/external.routes.js';
 
 const app = express();
 app.use(express.json());
@@ -20,6 +22,8 @@ app.get('/health', async (req, res, next) => {
 app.use('/api/books', booksRoutes);
 app.use('/api/members', membersRoutes);
 app.use('/api/loans', loansRoutes);
+app.use('/api/reports', reportsRoutes);
+app.use('/api/external', externalRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
